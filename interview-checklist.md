@@ -36,10 +36,10 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
 1.
-2.
+2.We use vector search to retrieve relevant company policies. The system validates the rule ID returned by AI against the search results and removes fake IDs. We also use evaluations to check accuracy.
 3.
 4.We use exponential backoff to retry failed API requests up to 3 times, with increasing wait times. If all attempts fail, the system displays an apology message instead of crashing.
 5.
-6.
+6.We use vectors for similarity search, sets for duplicate and rule-ID checking, and graphs to control agent execution. We also use decision tables, state machines, pattern matching and hashing for claim processing and security.
 7.We measure token usage, response time and API cost using LangSmith. Module 3b may require 2–3 AI calls because the agent needs to understand the request, execute tools and generate a final answer.
 8.
