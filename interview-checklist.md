@@ -38,8 +38,8 @@ For each question, write two or three sentences in your own words, with one real
 1.
 2.
 3.
-4.
+4.We use exponential backoff to retry failed API requests up to 3 times, with increasing wait times. If all attempts fail, the system displays an apology message instead of crashing.
 5.
 6.
-7.
+7.We measure token usage, response time and API cost using LangSmith. Module 3b may require 2–3 AI calls because the agent needs to understand the request, execute tools and generate a final answer.
 8.
