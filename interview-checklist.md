@@ -37,7 +37,7 @@ For each question, write two or three sentences in your own words, with one real
 
 1.
 2.We use vector search to retrieve relevant company policies. The system validates the rule ID returned by AI against the search results and removes fake IDs. We also use evaluations to check accuracy.
-3.
+3.The agent cannot access another employee's claims because the claims tool does not accept an employee ID from the user. Guards, a 4-tool-call limit and manager approval help enforce security and control.
 4.We use exponential backoff to retry failed API requests up to 3 times, with increasing wait times. If all attempts fail, the system displays an apology message instead of crashing.
 5.
 6.We use vectors for similarity search, sets for duplicate and rule-ID checking, and graphs to control agent execution. We also use decision tables, state machines, pattern matching and hashing for claim processing and security.
