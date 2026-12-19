@@ -37,9 +37,9 @@ For each question, write two or three sentences in your own words, with one real
 
 1.FinnacleDesk uses a modular architecture with a frontend, backend, handle() function, AI agent and tools. Each component has a separate responsibility, making the system easier to maintain, test and debug.
 2.We use vector search to retrieve relevant company policies. The system validates the rule ID returned by AI against the search results and removes fake IDs. We also use evaluations to check accuracy.
-3.The agent cannot access another employee's claims because the claims tool does not accept an employee ID from the user. Guards, a 4-tool-call limit and manager approval help enforce security and control.
+3.The claims tool does not accept an employee ID from the user, preventing access to another employee's claims. A staff-ID guard checks requests before any AI call, and the agent has a 4-tool-call limit. Manager approval is also required before a claim can be approved.
 4.We use exponential backoff to retry failed API requests up to 3 times, with increasing wait times. If all attempts fail, the system displays an apology message instead of crashing.
 5.
-6.We use vectors for similarity search, sets for duplicate and rule-ID checking, and graphs to control agent execution. We also use decision tables, state machines, pattern matching and hashing for claim processing and security.
+6.We use a set of (vendor, date) pairs to detect duplicate expense claims. Sets allow us to check duplicates efficiently with a single lookup. We also use a set of rule IDs returned by vector search to validate AI-generated citations and reject fake rule IDs.
 7.We measure token usage, response time and API cost using LangSmith. Module 3b may require 2–3 AI calls because the agent needs to understand the request, execute tools and generate a final answer.
 8.
