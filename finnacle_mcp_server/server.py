@@ -5,8 +5,10 @@ the tool's name, its description (the docstring) and its inputs (the parameters)
 so write the description for the model: what the tool returns, and in what format.
 """
 
+import csv
 import json
 import logging
+from pathlib import Path
 from typing import Annotated
 
 from dotenv import load_dotenv
@@ -52,3 +54,48 @@ def search_handbook(
 
 
 # Module 3a: add the get_my_expense_claims tool below this line.
+
+
+class GetMyExpenseClaimsInput(BaseModel):
+    """The checked input of get_my_expense_claims. No fields: the tool accepts no input."""
+    pass
+
+
+@mcp.tool()
+def get_my_expense_claims(ctx: Context) -> str:
+    """Get the expense claims of the employee who is asking.
+
+    Takes no input. The employee is determined from the request context, not from arguments.
+    Returns: a JSON list of expense claims for the employee who is asking, newest first
+    (sorted by expense_date). Each claim has these fields:
+    - claim_id: the claim's unique ID, for example EXP-0033
+    - employee_id: the employee who made the claim
+    - expense_date: the date of the expense, in YYYY-MM-DD format
+    - vendor: who the payment went to
+    - category: expense type (meal, local_conveyance, client_entertainment, etc.)
+    - amount: the claim amount in rupees (Indian Rupees)
+    - status: pending, approved, or rejected
+    - decided_by: who approved or rejected (empty if pending)
+    - submitted_on: when the claim was submitted, in YYYY-MM-DD format
+    """
+    asker_id = getattr(ctx.request_context.meta, "asker_id", None)
+    if asker_id is None:
+        raise ValueError("Cannot determine the asker")
+    
+    logger.info("get_my_expense_claims called by %s", asker_id)
+    
+    # Read the expense claims CSV
+    claims_file = Path(__file__).parent.parent / "data" / "expense_claims.csv"
+    claims = []
+    
+    with open(claims_file, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            if row["employee_id"] == asker_id:
+                claims.append(row)
+    
+    # Sort by expense_date, newest first
+    claims.sort(key=lambda c: c["expense_date"], reverse=True)
+    
+    return json.dumps(claims, ensure_ascii=False)
+
