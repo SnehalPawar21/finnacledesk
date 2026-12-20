@@ -35,11 +35,18 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.FinnacleDesk uses a modular architecture with a frontend, backend, handle() function, AI agent and tools. Each component has a separate responsibility, making the system easier to maintain, test and debug.
-2.We use vector search to retrieve relevant company policies. The system validates the rule ID returned by AI against the search results and removes fake IDs. We also use evaluations to check accuracy.
-3.The claims tool does not accept an employee ID from the user, preventing access to another employee's claims. A staff-ID guard checks requests before any AI call, and the agent has a 4-tool-call limit. Manager approval is also required before a claim can be approved.
-4.We use exponential backoff to retry failed API requests up to 3 times, with increasing wait times. If all attempts fail, the system displays an apology message instead of crashing.
-5.
-6.We use a set of (vendor, date) pairs to detect duplicate expense claims. Sets allow us to check duplicates efficiently with a single lookup. We also use a set of rule IDs returned by vector search to validate AI-generated citations and reject fake rule IDs.
-7.We measure token usage, response time and API cost using LangSmith. Module 3b may require 2–3 AI calls because the agent needs to understand the request, execute tools and generate a final answer.
-8.
+1. FinnacleDesk uses a modular architecture with a frontend, backend, handle() function, AI agent and tools. Each component has a separate responsibility, making the system easier to maintain, test and debug. The separation between links.py (pure logic), approvals.py (workflow management), and approval_pages.py (web interface) demonstrates this layered approach.
+
+2. We use vector search to retrieve relevant company policies. The system validates the rule ID returned by AI against the search results and removes fake IDs. We also use evaluations to check accuracy.
+
+3. The claims tool does not accept an employee ID from the user, preventing access to another employee's claims. A staff-ID guard checks requests before any AI call, and the agent has a 4-tool-call limit. In Module 4, claims-decide.py enforces policy through code, not through prompts. In Module 5, manager approval uses HMAC-SHA256 signed links where any character change breaks the signature, preventing forged approvals.
+
+4. We use exponential backoff to retry failed API requests up to 3 times, with increasing wait times. If all attempts fail, the system displays an apology message instead of crashing.
+
+5. Only made-up employee and claim data is used—no real financial information. API keys stay in .env which is gitignored. In Module 5, the secret signing key in data/approval.key never appears in code, logs, or commits; git check-ignore confirms it's properly ignored. The staff-ID guard in Module 3b prevents the AI from accessing another employee's data even if prompted to do so.
+
+6. We use a set of (vendor, date) pairs to detect duplicate expense claims in O(1) time. We also use a set of rule IDs returned by vector search to validate AI-generated citations. In Module 5, hmac.compare_digest() performs constant-time comparison of signatures, preventing timing attacks where response time could reveal how much of a forged signature is correct. The guarded UPDATE with WHERE status = 'manager_review' is atomic—only one concurrent click can change the row.
+
+7. We measure token usage, response time and API cost using LangSmith. Module 3b may require 2–3 AI calls because the agent needs to understand the request, execute tools and generate a final answer. Module 5 tests ran in 0.29s for 9 tests, and integration tests showed approval decisions recorded in under 1 second with "Decision recorded: approved" output.
+
+8. I built links.py with 4 functions (sign, make_token, check_token, record_decision) totaling about 60 lines of implementation. Git history shows the progression through requirements, execution plan, code generation plan, and implementation. The guide-docs/audit.md file records every decision with UTC timestamps from date -u. I followed the classroom G.U.I.D.E. workflow which required stopping after each stage for approval, ensuring human oversight at every step.
